@@ -37,53 +37,104 @@
       return 0.12 + 0.05 * Math.sin(t * 1.4);
     },
 
-    // The globe. st: { t, mode, act, actA, open, look:[x,y], speed, sq, wide, dizzy, sleepy }
+    // Dense Orbital Reactor (thinking-mode motion by default) with all of Jarvis's existing pulses,
+    // blinks, voice reactivity, look tracking, squash/stretch, and energy particles preserved.
+    // st: { t, mode, act, actA, open, look:[x,y], speed, sq, wide, dizzy, sleepy }
     // cx, cy are cells; rad the radius in cells. put(x, y, level) writes a cell, the brightest write wins.
     body(k, cx, cy, rad, st) {
       const { put, L, th } = k, t = st.t;
-      const dots = rad < 9 ? DOTS.small : DOTS.default;
+      const small = rad < 9;
       const v = this.level(st);
       const mode = st.mode, A = st.act;
-      // Spin: slow at rest, faster thinking, a quick whirl while 'hype'; dizzy wobbles it.
-      const spinRate = mode === 'think' ? 1.6 : A === 'hype' ? 3 : st.sleepy > 0.5 ? 0.1 : 0.32;
+      const sleepy = st.sleepy > 0.5;
+      // Thinking-mode spin speed by default; faster on 'hype' or 'think', calm when asleep.
+      const spinRate = sleepy ? 0.25 : A === 'hype' ? 2.4 : mode === 'think' ? 1.8 : 1.5;
       st.spin = (st.spin ?? 0) + spinRate * (st.dt ?? 0.016);
-      const yaw = st.spin + st.look[0] * 0.5, pitch = -0.42 + st.look[1] * 0.25 + (st.dizzy > 0.5 ? Math.sin(t * 9) * 0.3 : 0);
-      const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      // Squash from the body's bounces, and a pulse out when it hears or speaks.
+      // Squash from the body's bounces, tremor when upset/angry, breath & voice pulse.
       const sx = 1 + st.sq * 0.05, sy = 1 - st.sq * 0.04;
-      // Upset (or a voice that's angry or shouting): a tremor.
       const shake = A === 'upset' && st.actA % 0.9 < 0.32 ? Math.sin(t * 48) * 0.6 : st.feel === 'angry' || st.feel === 'shout' ? Math.sin(t * 48) * 0.35 : 0;
-      const breath = 1 + (st.sleepy > 0.5 ? 0.03 : 0.015) * Math.sin(t * 1.4);
-      const wavy = mode === 'talk' || mode === 'listen' ? v : A === 'hype' ? 0.7 : 0.12;
-      for (const p of dots) {
-        // Ripples run over the surface: the voice raises them, a sound wave bulging the points outward.
-        const band = Math.sin(p[1] * 7 - t * (mode === 'talk' ? 9 : 3)) * 0.5 + Math.sin(Math.atan2(p[2], p[0]) * 5 + t * 4) * 0.5;
-        const r = rad * breath * (1 + wavy * 0.16 * band);
-        let x = p[0] * cyw + p[2] * syw, z = -p[0] * syw + p[2] * cyw;
-        const y = p[1] * cp - z * sp; z = p[1] * sp + z * cp;
-        const px = cx + x * r * sx + shake, py = cy + y * r * sy;
-        if (z < -0.15) { if (th(Math.floor(px), Math.floor(py)) < 0.5) put(px, py, 1); continue; }
-        // Lit from the top left, brighter toward the viewer and on a ripple crest.
-        const lam = clamp(-x * 0.45 - y * 0.6 + z * 0.66, 0, 1);
-        const lv = 1 + lam * 1.6 + Math.max(0, band) * wavy * 1.4 + (z > 0.7 ? 0.4 : 0);
-        put(px, py, clamp(Math.round(lv), 1, L - 1));
+      const breath = 1 + (sleepy ? 0.03 : 0.015) * Math.sin(t * 1.4);
+      const pulse = mode === 'talk' || mode === 'listen' ? 1 + v * 0.06 : A === 'hype' ? 1 + 0.06 * Math.abs(Math.sin(t * 6.5)) : 1;
+      const R0 = rad * breath * pulse;
+      const lx = st.look[0] * 0.35, ly = st.look[1] * 0.25 + (st.dizzy > 0.5 ? Math.sin(t * 9) * 0.28 : 0);
+
+      // Perspective projection matching the Dense Orbital preview (fov = 3.2).
+      const project = (x, y, z, rx, ry, rz) => {
+        let c = Math.cos(rz), s = Math.sin(rz);
+        const X = x * c - y * s, Y = x * s + y * c;
+        c = Math.cos(ry); s = Math.sin(ry);
+        const X2 = X * c + z * s, Z = -X * s + z * c;
+        c = Math.cos(rx); s = Math.sin(rx);
+        const Y2 = Y * c - Z * s, Z2 = Y * s + Z * c;
+        const p = 3.2 / (3.2 - Z2);
+        return [X2 * R0 * p, Y2 * R0 * p, Z2];
+      };
+      const putD = (px, py, val) => {
+        const ix = Math.round(px), iy = Math.round(py);
+        const fl = Math.floor(val);
+        const lv = clamp(fl + (th(ix, iy) < (val - fl) ? 1 : 0), 0, L);
+        if (lv > 0) put(ix, iy, lv);
+      };
+
+      // 5 layered counter-rotating double-rail orbital tracks with cross-rungs (3 scaled tracks when tiny).
+      const orbit = (oRad, rx, ry, rz, width, segs, gap = 0.17) => {
+        const steps = small ? 72 : 160;
+        for (let i = 0; i < steps; i++) {
+          const a = (i / steps) * TAU;
+          const phase = ((a * segs) / TAU) % 1;
+          if (phase > 1 - gap) continue;
+          const ca = Math.cos(a) * oRad, sa = Math.sin(a) * oRad;
+          const [x1, y1, z] = project(ca, -width, sa, rx, ry, rz);
+          const [x2, y2] = project(ca, width, sa, rx, ry, rz);
+          const shade = z > 0
+            ? 2.65 + Math.max(0, z / (R0 * oRad || 1)) * 1.35
+            : 0.65 + Math.max(0, z / (R0 * oRad || 1)) * 0.55;
+          putD(cx + x1 * sx + shake, cy + y1 * sy, shade);
+          putD(cx + x2 * sx + shake, cy + y2 * sy, shade - 0.12);
+          if (!small && i % 7 === 0) {
+            putD(cx + ((x1 + x2) * 0.5) * sx + shake, cy + ((y1 + y2) * 0.5) * sy, shade + 0.25);
+          }
+        }
+      };
+
+      const tracks = small
+        ? [[1.0, 0.35, 0.15, 0.065, 4], [0.8, -0.65, 0.55, 0.045, 3], [0.58, 0.95, -0.4, 0.03, 5]]
+        : [[1.04, 0.28, 0.1, 0.052, 5], [0.9, -0.58, 0.48, 0.042, 4], [0.75, 0.88, -0.35, 0.036, 3], [0.58, -0.2, 0.95, 0.026, 4], [0.42, 1.2, 0.25, 0.02, 2]];
+      tracks.forEach((o, i) => {
+        orbit(o[0], o[1] + ly, st.spin * (i % 2 ? -1 : 1) * (0.45 + i * 0.3) + lx, o[2], o[3], o[4], 0.17);
+      });
+
+      // The reactor core: bright center that breathes, pulses with voice, dims asleep, and closes on blink.
+      const open = st.open;
+      const low = st.feel === 'sad' || st.feel === 'cry' || st.feel === 'tired';
+      const cr = Math.max(1, rad * (sleepy ? 0.1 : 0.16 + v * 0.06) * (A === 'hype' ? 1.25 : low ? 0.78 : 1));
+      const hx = Math.round(cx + st.look[0] * rad * 0.16 + shake);
+      const hy = Math.round(cy + st.look[1] * rad * 0.12);
+      const hh = Math.max(0, cr * (st.wide > 0.5 ? 1.25 : Math.min(1, open)));
+      const bound = Math.ceil(cr * 1.45) + 1;
+      if (hh < 0.4) {
+        for (let x = -Math.round(cr); x <= Math.round(cr); x++) put(hx + x, hy, L);
+      } else {
+        for (let y = -bound; y <= bound; y++) for (let x = -bound; x <= bound; x++) {
+          const q = Math.hypot(x / cr, y / hh);
+          if (q < 1.45) putD(hx + x, hy + y, q < 0.38 ? L : (1.45 - q) * 3.05);
+        }
       }
-      // The heart: a bright core that swells with the voice; it dims to a dot asleep and closes on a blink.
-      const open = st.open, sleepy = st.sleepy > 0.5;
-      const low = st.feel === 'sad' || st.feel === 'cry' || st.feel === 'tired'; // a sad voice: the heart shrinks
-      const hr = Math.max(1, Math.round(rad * (sleepy ? 0.1 : 0.17 + v * 0.07) * (A === 'hype' ? 1.25 : low ? 0.75 : 1)));
-      const hx = Math.round(cx + st.look[0] * rad * 0.18), hy = Math.round(cy + st.look[1] * rad * 0.14);
-      const hh = Math.max(0, Math.round(hr * (st.wide > 0.5 ? 1.25 : Math.min(1, open))));
-      for (let y = -hr - 1; y <= hr + 1; y++) for (let x = -hr - 1; x <= hr + 1; x++) {
-        const d = Math.hypot(x / (hr + 0.5), y / (hh + 0.5 || 0.5));
-        if (d > 1.35) continue;
-        put(hx + x, hy + y, d < 0.55 ? L : d < 1 ? L - 1 : 2);
+
+      // Speaking / listening energy particles around the globe.
+      if (!small && (mode === 'talk' || mode === 'listen')) {
+        const count = mode === 'talk' ? 22 : 12;
+        for (let i = 0; i < count; i++) {
+          const a = i * 2.399 + t * (0.25 + (i % 3) * 0.08);
+          const pr = rad * (0.68 + (i % 5) * 0.11);
+          putD(cx + Math.cos(a) * pr + shake, cy + Math.sin(a) * pr, 2.2 + (i % 3) * 0.8);
+        }
       }
-      if (hh === 0) for (let x = -hr; x <= hr; x++) put(hx + x, hy, L);
-      // Thinking: a short arc of light sweeping round the globe, like the HUD scanning.
+
+      // Thinking: a bright arc of light sweeping round the globe, like the HUD scanning.
       if (mode === 'think') for (let i = 0; i < 10; i++) {
         const a = t * 3.2 - i * 0.07;
-        put(cx + Math.cos(a) * (rad + 2), cy + Math.sin(a) * (rad + 2) * 0.96, i < 3 ? L : i < 6 ? L - 1 : 2);
+        put(cx + Math.cos(a) * (R0 + 2) + shake, cy + Math.sin(a) * (R0 + 2) * 0.96, i < 3 ? L : i < 6 ? L - 1 : 2);
       }
     },
 

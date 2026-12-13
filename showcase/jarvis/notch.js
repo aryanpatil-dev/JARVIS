@@ -23,7 +23,7 @@
   // ---------- look ----------
   const INK = '#fff3cf', ACCENT = '#ffb800';
   // The LED levels JARVIS is drawn in (12-sidekick.js), level 0 never drawn here: the capsule is the dark.
-  const PAL = [null, 'rgb(102,58,6)', 'rgb(204,128,12)', 'rgb(255,184,0)', 'rgb(255,240,194)'];
+  const PAL = [null, 'rgb(112,53,0)', 'rgb(219,112,0)', 'rgb(255,190,36)', 'rgb(255,250,225)'];
   const L = PAL.length - 1;
   // Fillet where the capsule meets the top edge, flowing into the screen like the notch's own corners.
   const FILLET = 9;

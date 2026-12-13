@@ -23,7 +23,7 @@
   };
   const sidekick = Jarvis.ditherKit({
     id: 'guide', label: 'Guide', matrix: true, pixel: 1.3, glow: 0.55, speed: 80,
-    pal: [[18, 12, 4], [102, 58, 6], [204, 128, 12], [255, 184, 0], [255, 240, 194]],
+    pal: [[12, 8, 2], [112, 53, 0], [219, 112, 0], [255, 190, 36], [255, 250, 225]],
     // busy: no random acts; pose: whatever the current step wants, except while acting something out.
     // calm while a quip is up: the act keeps its gesture but drops its icon, which would sit on the bubble.
     plugin: (kit) => { K = kit; return { busy: () => true, calm: () => !!quipText && clock < quipUntil, pose: () => (clock < actUntil ? null : poseFn?.(clock) ?? null) }; },
