@@ -266,7 +266,7 @@
   // The same LED renderer as on the desktop and in the setup guide, drawn small: one in the header (Jarvis
   // you have, reacting to what's going on) and one per look on the Appearance page. One loop draws them all,
   // only while the panel is up and each canvas is on screen.
-  const LED = [[4, 16, 18], [14, 92, 96], [40, 196, 184], [120, 255, 226], [230, 255, 250]];
+  const LED = [[18, 12, 4], [102, 58, 6], [204, 128, 12], [255, 184, 0], [255, 240, 194]];
   const live = new Set();
   let pointer = null; // the cursor in page px, for their eyes
   addEventListener('pointermove', (e) => { pointer = [e.clientX, e.clientY]; }, { passive: true });
