@@ -5,7 +5,6 @@ edition = "2021"
 license = "AGPL-3.0-only"
 description = "Jarvis: an AI desktop companion (based on Roamies)"
 repository = "https://github.com/aryanpatil-dev/Jarvis-Main"
-homepage = "https://github.com/aryanpatil-dev/Jarvis-Main"
 
 [build-dependencies]
 tauri-build = { version = "=2.7.6", features = [] }

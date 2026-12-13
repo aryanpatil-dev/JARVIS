@@ -29,3 +29,19 @@ node_modules/
 dist/
 target/
 showcase/tauri/sidecar/coverage/
+
+# Windows
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# Rust
+**/*.rs.bk
+
+# Local development
+.env.local
+.env.development.local
+.env.production.local
+
+# Crash dumps
+*.dmp
