@@ -4,8 +4,8 @@
   const R = window.Jarvis;
   if (!R || typeof document === 'undefined') return;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const ACC = '#ffb800', HOT = '#e6fffa', MID = '#28c4b8', DEEP = '#0e5c60', EDGE = 'rgba(3,39,34,0.6)';
-  const GLASS = 'rgba(6,22,24,0.94)', TEXT = '#dcfff6', DIM = '#a68a4e', CORAL = '#ff8a7a', NOTE = '#e9a196';
+  const ACC = '#ffb800', HOT = '#fff6dc', MID = '#cc800c', DEEP = '#663a06', EDGE = 'rgba(32,20,4,0.6)';
+  const GLASS = 'rgba(22,15,5,0.94)', TEXT = '#fff3cf', DIM = '#a68a4e', CORAL = '#ff8a7a', NOTE = '#e9a196';
   const MONO = '"Martian Mono", "Jarvis Arabic", ui-monospace, monospace';
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const rgba = (h, a) => `rgba(${hex(h).join(',')},${a})`;
@@ -113,7 +113,7 @@
     const face = steppedPath(x, y, w, h, 4);
     if (o.filled) {
       c.fillStyle = o.hover ? mix(ACC, '#ffffff', 0.3) : ACC; c.fill(face);
-      c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(x + 4, y + 1, w - 8, 1.5); c.fillStyle = 'rgba(3,39,34,0.25)'; c.fillRect(x + 4, y + h - 2.5, w - 8, 1.5);
+      c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(x + 4, y + 1, w - 8, 1.5); c.fillStyle = 'rgba(32,20,4,0.25)'; c.fillRect(x + 4, y + h - 2.5, w - 8, 1.5);
     } else {
       c.fillStyle = GLASS; c.fill(face);
       if (o.hover) { c.fillStyle = rgba(ACC, 0.16); c.fill(face); }

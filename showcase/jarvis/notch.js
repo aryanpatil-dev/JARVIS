@@ -21,9 +21,9 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
   // ---------- look ----------
-  const INK = '#dcfff6', ACCENT = '#ffb800';
+  const INK = '#fff3cf', ACCENT = '#ffb800';
   // The LED levels JARVIS is drawn in (12-sidekick.js), level 0 never drawn here: the capsule is the dark.
-  const PAL = [null, 'rgb(14,92,96)', 'rgb(40,196,184)', 'rgb(120,255,226)', 'rgb(230,255,250)'];
+  const PAL = [null, 'rgb(102,58,6)', 'rgb(204,128,12)', 'rgb(255,184,0)', 'rgb(255,240,194)'];
   const L = PAL.length - 1;
   // Fillet where the capsule meets the top edge, flowing into the screen like the notch's own corners.
   const FILLET = 9;
@@ -123,7 +123,7 @@
    trouble amber. The colours ease from one to the next (registered properties, see @property below). */
 .nc[data-mode="listen"] { --glow-a: #7ff3ff; --glow-b: #1fa8ff; }
 .nc[data-mode="think"], .nc[data-mode="tool"] { --glow-a: #a9b6ff; --glow-b: #5a4dff; }
-.nc[data-mode="ask"] { --glow-a: #8ff5e0; --glow-b: #1fb5a0; }
+.nc[data-mode="ask"] { --glow-a: #ffcb4d; --glow-b: #c9820e; }
 .nc[data-mode="error"] { --glow-a: #ffcf86; --glow-b: #ff6a2f; }
 @property --glow-a { syntax: '<color>'; inherits: true; initial-value: #6fd6ff; }
 @property --glow-b { syntax: '<color>'; inherits: true; initial-value: #2a6bff; }

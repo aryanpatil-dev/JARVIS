@@ -80,7 +80,7 @@
           if (!s || ra <= 0) return;
           const ry = y + r.y;
           if (r.why) { r.why.forEach((ln, j) => G.typed(ctx, ln, x + 40, ry + 8 + j * 16, SMALL, G.NOTE, (ra - 0.1) / 0.4)); return; }
-          const since = t - s.at, ink = s.state === 'ok' ? G.MID : s.state === 'bad' ? G.CORAL : s.state === 'now' ? G.ACC : '#3f8f88';
+          const since = t - s.at, ink = s.state === 'ok' ? G.MID : s.state === 'bad' ? G.CORAL : s.state === 'now' ? G.ACC : '#996414';
           if (s.state === 'now') { ctx.fillStyle = 'rgba(255,184,0,0.07)'; ctx.fillRect(x + 4, ry, w - 8, r.h); }
           G.pen(ctx, G.ringPts(x + 24, ry + 12, 7, r.i * 2.3), ink, 2.2, ra / 0.3);
           const font = s.state === 'now' ? NOW : BODY;

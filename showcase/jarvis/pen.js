@@ -7,7 +7,7 @@
   const R = window.Jarvis;
   if (!R || typeof document === 'undefined') return;
   // The pen's colours and size, the same as ink.js and voice/ink.swift.
-  const ACC = '#ffb800', EDGE = 'rgba(3,39,34,0.6)', RADIUS = 2.8;
+  const ACC = '#ffb800', EDGE = 'rgba(32,20,4,0.6)', RADIUS = 2.8;
   const reducedMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const loc = (x, y) => [x - (R.origin?.x ?? 0), y - (R.origin?.y ?? 0)];
   let cv = null, ctx = null, raf = 0, cur = null;
